@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>BRANDAI - AI Branding Automation</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    color:white;
+    background:black;
+    overflow-x:hidden;
+}
+
+/* Rotating logo background with smooth fade */
+.background{
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:-3;
+    opacity:0.12;
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
+    transition:opacity 1s ease-in-out, background-image 1s ease-in-out;
+    animation:floatLogo 8s ease-in-out infinite;
+}
+
+/* Floating animation */
+@keyframes floatLogo{
+    0%,100%{transform:translateY(0px);} 
+    50%{transform:translateY(-20px);} 
+}
+
+/* Premium animated gradient */
+.gradient-bg{
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:-2;
+    background:linear-gradient(270deg,#000814,#001d3d,#003566,#001d3d);
+    background-size:800% 800%;
+    animation:gradientMove 15s ease infinite;
+}
+
+@keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* Tech grid overlay */
+.grid-overlay{
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:-1;
+    background-image:linear-gradient(rgba(0,255,255,0.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(0,255,255,0.05) 1px,transparent 1px);
+    background-size:40px 40px;
+}
+
+.container{
+    text-align:center;
+    padding-top:80px;
+}
+
+.card{
+    display:inline-block;
+    padding:40px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(14px);
+    box-shadow:0 0 60px rgba(0,255,255,0.3);
+}
+
+input{
+    padding:12px;
+    width:260px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:8px;
+    background:#00e0ff;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{background:#00bcd4;}
+
+#result{margin-top:20px;}
+
+.status{
+    margin-top:10px;
+    font-size:13px;
+    color:#00e0ff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<div class="gradient-bg"></div>
+<div class="grid-overlay"></div>
+
+<div class="container">
+    <div class="card">
+        <h1>🤖 BRANDAI</h1>
+        <h3>Generative AI Branding Automation System</h3>
+
+        <input id="idea" placeholder="Enter your brand idea">
+        <button onclick="generateBrand()">Generate</button>
+
+        <div class="status" id="status">Backend: Disconnected</div>
+        <div id="result"></div>
+    </div>
+</div>
+
+<script>
+async function generateBrand(){
+    let idea=document.getElementById("idea").value;
+    document.getElementById("status").innerText="Backend: Connecting...";
+
+    try{
+        let res=await fetch("http://127.0.0.1:8000/generate-brand",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({idea})
+        });
+
+        let data=await res.json();
+        document.getElementById("status").innerText="Backend: Connected";
+
+        document.getElementById("result").innerHTML=`
+        <h2>${data.brand_name}</h2>
+        <p>${data.tagline}</p>
+        <p>${data.description}</p>
+        <img src="${data.logo}" width="300">`;
+    }
+    catch(e){
+        document.getElementById("status").innerText="Backend: Connection Failed";
+    }
+}
+
+const brands=[
+"https://upload.wikimedia.org/wikipedia/commons/5/5f/Zara_Logo.svg",
+"https://upload.wikimedia.org/wikipedia/commons/2/24/Louis_Vuitton_logo.svg",
+"https://upload.wikimedia.org/wikipedia/commons/f/fd/Balenciaga_logo.svg",
+"https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg",
+"https://upload.wikimedia.org/wikipedia/commons/2/20/Adidas_Logo.svg",
+"https://upload.wikimedia.org/wikipedia/commons/0/08/Gucci_Logo.svg",
+"https://upload.wikimedia.org/wikipedia/commons/7/79/Chanel_logo.svg",
+"https://upload.wikimedia.org/wikipedia/commons/9/96/Puma_Logo.svg",
+"https://upload.wikimedia.org/wikipedia/commons/1/1b/Prada_logo.svg"
+];
+
+let i=0;
+setInterval(()=>{
+    let bg=document.querySelector(".background");
+    bg.style.opacity=0;
+    setTimeout(()=>{
+        bg.style.backgroundImage=`url(${brands[i]})`;
+        bg.style.opacity=0.12;
+        i=(i+1)%brands.length;
+    },800);
+},3500);
+</script>
+
+</body>
+</html>
